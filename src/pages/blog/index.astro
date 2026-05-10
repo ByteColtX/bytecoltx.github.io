@@ -5,83 +5,206 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_TITLE } from '../../consts';
+import placeholderImage from '../../assets/blog-placeholder-1.jpg';
+import TomoriImage from '../../assets/mygo/tomori.png';
+import MyGoLogo from '../../assets/mygo/mygo-logo.png';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const timelinePosts = posts.map((post, index) => ({
+	...post,
+	cover: post.data.heroImage ?? placeholderImage,
+	label: index === 0 ? '最新公开' : index < 3 ? '近期记录' : '归档',
+}));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={`文章归档 | ${SITE_TITLE}`}
+			description="按时间整理的文章归档页，保留检索感，也保留一点舞台与夜色的主题气氛。"
+		/>
 		<style>
 			main {
-				width: 960px;
+				width: min(var(--frame-width), calc(100% - 1.2rem));
+				padding: 2rem 0 5rem;
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
+
+			.archive-hero {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 220px;
+				gap: 1.2rem;
+				align-items: center;
+				padding: 1.8rem;
+			}
+
+			.archive-hero span {
+				display: inline-flex;
+				padding: 0.35rem 0.7rem;
+				border-radius: 999px;
+				background: var(--hero-chip-bg);
+				border: 1px solid var(--hero-chip-border);
+				color: var(--hero-text);
+				font-size: 0.78rem;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+
+			.archive-hero h1 {
+				margin: 1rem 0 0.75rem;
+			}
+
+			.archive-hero p {
+				max-width: 42rem;
 				margin: 0;
-				padding: 0;
+				color: var(--hero-text-soft);
 			}
-			ul li {
-				width: calc(50% - 1rem);
+
+			.archive-hero-visual {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.8rem;
 			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
+
+			.archive-hero-visual .logo-chip {
+				padding: 0.45rem 0.8rem;
+				border-radius: 999px;
+				background: var(--hero-chip-bg);
+				border: 1px solid var(--hero-chip-border);
 			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
+
+			.archive-hero-visual img {
 				display: block;
 			}
-			.title {
+
+			.tomori-card {
+				width: 100%;
+				padding: 0.8rem 0.6rem 0;
+				border-radius: 18px;
+				background: var(--hero-card-bg);
+				border: 1px solid var(--hero-chip-border);
+			}
+
+			.tomori-card :global(img) {
+				width: min(100%, 180px);
+				height: auto;
+				margin: 0 auto;
+				border: 0;
+				border-radius: 0;
+			}
+
+			.visual-note {
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
+				font-size: 0.76rem;
+				color: var(--hero-inline-note);
+				text-align: center;
 			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
+
+			.archive-list {
+				display: grid;
+				gap: 1rem;
+				margin-top: 1.5rem;
 			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
+
+			.archive-item {
+				display: grid;
+				grid-template-columns: 220px minmax(0, 1fr);
+				gap: 1.1rem;
+				padding: 1rem;
+				border-radius: 20px;
+				border: 1px solid var(--line);
+				background: var(--panel);
+				box-shadow: none;
 			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
+
+			.archive-item a {
+				display: contents;
+				color: inherit;
+				text-decoration: none;
 			}
+
+			.archive-cover {
+				position: relative;
+				overflow: hidden;
+				border-radius: 22px;
+				min-height: 160px;
+			}
+
+			.archive-cover img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				border: 0;
+				border-radius: 0;
+				object-fit: cover;
+			}
+
+			.archive-body {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				padding: 0.3rem 0.4rem;
+			}
+
+			.archive-label {
+				display: inline-flex;
+				align-self: flex-start;
+				padding: 0.32rem 0.7rem;
+				border-radius: 999px;
+				background: var(--chip-bg);
+				color: var(--chip-text);
+				font-size: 0.8rem;
+				font-weight: 700;
+			}
+
+			.archive-title {
+				margin: 0.8rem 0 0.6rem;
+				color: var(--ink);
+				font-size: 1.7rem;
+			}
+
+			.archive-meta {
+				color: var(--ink-soft);
+				font-size: 0.92rem;
+			}
+
+			.archive-desc {
+				margin: 0.9rem 0 0;
+				color: var(--ink-soft);
+			}
+
+			.empty {
+				margin-top: 1.5rem;
+				padding: 2rem;
+				border-radius: 20px;
+				background: var(--surface);
+				color: var(--ink-soft);
+			}
+
+			@media (max-width: 820px) {
+				.archive-hero,
+				.archive-item {
+					grid-template-columns: 1fr;
+				}
+			}
+
 			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
+				main {
+					width: min(var(--frame-width), calc(100% - 0.8rem));
+					padding-top: 1rem;
 				}
-				ul li {
-					width: 100%;
-					text-align: center;
+
+				.archive-hero {
+					padding: 1.4rem;
 				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
+
+				.archive-title {
+					font-size: 1.45rem;
 				}
 			}
 		</style>
@@ -89,25 +212,50 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
+			<section class="archive-hero">
+				<div>
+					<span>archive room</span>
+					<h1>文章归档</h1>
+					<p>
+						把公开过的内容按时间摊开。你可以把它当作一排被妥善收起的练习录音，随时回头，重新听见某个阶段留下来的声音。
+					</p>
+				</div>
+				<div class="archive-hero-visual">
+					<div class="logo-chip">
+						<Image src={MyGoLogo} alt="MyGO!!!!!" width={100} height={49} />
+					</div>
+					<div class="tomori-card">
+						<Image src={TomoriImage} alt="高松灯" width={257} height={388} />
+					</div>
+					<p class="visual-note">角色图使用自维基百科条目配图。</p>
+				</div>
 			</section>
+
+			{
+				timelinePosts.length ? (
+					<section class="archive-list">
+						{timelinePosts.map((post) => (
+							<article class="archive-item">
+								<a href={`/blog/${post.id}/`}>
+									<div class="archive-cover">
+										<Image src={post.cover} alt={post.data.title} width={640} height={360} />
+									</div>
+									<div class="archive-body">
+										<span class="archive-label">{post.label}</span>
+										<h2 class="archive-title">{post.data.title}</h2>
+										<div class="archive-meta">
+											<FormattedDate date={post.data.pubDate} />
+										</div>
+										<p class="archive-desc">{post.data.description}</p>
+									</div>
+								</a>
+							</article>
+						))}
+					</section>
+				) : (
+					<div class="empty">归档还没有内容。等新文章加入 `blog` 集合后，这里会自动按时间展开。</div>
+				)
+			}
 		</main>
 		<Footer />
 	</body>
