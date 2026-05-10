@@ -1,198 +1,169 @@
 ---
-import { SITE_TAGLINE, SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+import IconX from "@/assets/icons/IconX.svg";
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
+import IconArchive from "@/assets/icons/IconArchive.svg";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
+import LinkButton from "./LinkButton.astro";
+import { SITE } from "@/config";
+
+const { pathname } = Astro.url;
+
+// Remove trailing slash from current pathname if exists
+const currentPath =
+  pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
+
+const isActive = (path: string) => {
+  const currentPathArray = currentPath.split("/").filter(p => p.trim());
+  const pathArray = path.split("/").filter(p => p.trim());
+
+  return currentPath === path || currentPathArray[0] === pathArray[0];
+};
 ---
 
-<header class="site-header">
-	<div class="veil" aria-hidden="true"></div>
-	<nav aria-label="主导航">
-		<div class="brand">
-			<p class="eyebrow">Takamatsu Tomori coded silence</p>
-			<h2><a href="/">{SITE_TITLE}</a></h2>
-			<p class="tagline">{SITE_TAGLINE}</p>
-		</div>
-		<div class="nav-shell">
-			<div class="internal-links">
-				<HeaderLink href="/">首页</HeaderLink>
-				<HeaderLink href="/blog">日志</HeaderLink>
-				<HeaderLink href="/about">关于</HeaderLink>
-			</div>
-			<div class="theme-switcher" aria-label="主题模式">
-				<button type="button" class="theme-button" data-theme-value="light" aria-pressed="false">白天</button>
-				<button type="button" class="theme-button" data-theme-value="dark" aria-pressed="false">黑夜</button>
-				<button type="button" class="theme-button" data-theme-value="system" aria-pressed="false">跟随系统</button>
-			</div>
-			<p class="micro-copy">像舞台边缘没说完的话，慢一点，也会被听见。</p>
-		</div>
-	</nav>
+<a
+  id="skip-to-content"
+  href="#main-content"
+  class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4"
+>
+  跳到正文
+</a>
+
+<header
+  class="app-layout flex flex-col items-center justify-between sm:flex-row"
+>
+  <div
+    id="top-nav-wrap"
+    class:list={[
+      "py-4 sm:py-6",
+      "border-b border-border",
+      "relative w-full bg-background",
+      "flex items-baseline justify-between sm:items-center",
+    ]}
+  >
+    <a
+      href="/"
+      class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+    >
+      {SITE.title}
+    </a>
+    <nav
+      id="nav-menu"
+      class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
+    >
+      <button
+        id="menu-btn"
+        class="focus-outline self-end p-2 sm:hidden"
+        aria-label="Open Menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+      >
+        <IconX id="close-icon" class="hidden" />
+        <IconMenuDeep id="menu-icon" />
+      </button>
+      <ul
+        id="menu-items"
+        class:list={[
+          "mt-4 grid w-44 grid-cols-2 place-content-center gap-2",
+          "[&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium [&>li>a]:hover:text-accent sm:[&>li>a]:px-2 sm:[&>li>a]:py-1",
+          "hidden",
+          "sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0",
+        ]}
+      >
+        <li class="col-span-2">
+          <a href="/posts" class:list={{ "active-nav": isActive("/posts") }}>
+            文章
+          </a>
+        </li>
+        <li class="col-span-2">
+          <a href="/tags" class:list={{ "active-nav": isActive("/tags") }}>
+            标签
+          </a>
+        </li>
+        <li class="col-span-2">
+          <a href="/about" class:list={{ "active-nav": isActive("/about") }}>
+            关于
+          </a>
+        </li>
+        {
+          SITE.showArchives && (
+            <li class="col-span-2">
+              <LinkButton
+                href="/archives"
+                class:list={[
+                  "focus-outline flex justify-center p-3 sm:p-1",
+                  {
+                    "active-nav [&>svg]:stroke-accent": isActive("/archives"),
+                  },
+                ]}
+                title="归档"
+                aria-label="归档"
+              >
+                <IconArchive class="hidden sm:inline-block" />
+                <span class="sm:sr-only">归档</span>
+              </LinkButton>
+            </li>
+          )
+        }
+        <li class="col-span-1 flex items-center justify-center">
+          <LinkButton
+            href="/search"
+            class:list={[
+              "focus-outline flex p-3 sm:p-1",
+              { "[&>svg]:stroke-accent": isActive("/search") },
+            ]}
+            title="搜索"
+            aria-label="搜索"
+          >
+            <IconSearch />
+            <span class="sr-only">搜索</span>
+          </LinkButton>
+        </li>
+        {
+          SITE.lightAndDarkMode && (
+            <li class="col-span-1 flex items-center justify-center">
+              <button
+                id="theme-btn"
+                class="focus-outline relative size-12 p-4 sm:size-8 hover:[&>svg]:stroke-accent"
+                title="Toggles light & dark"
+                aria-label="auto"
+                aria-live="polite"
+              >
+                <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+  </div>
 </header>
-<style>
-	.site-header {
-		position: relative;
-		z-index: 1;
-		width: min(var(--frame-width), calc(100% - 1.2rem));
-		margin: 1rem auto 0;
-		border: 1px solid var(--line);
-		border-radius: 22px;
-		background: var(--panel);
-		box-shadow: var(--shadow);
-	}
 
-	nav {
-		display: flex;
-		gap: 2rem;
-		justify-content: space-between;
-		align-items: end;
-		padding: 1.35rem 1.5rem 1.5rem;
-	}
+<script>
+  function toggleNav() {
+    const menuBtn = document.querySelector("#menu-btn");
+    const menuItems = document.querySelector("#menu-items");
+    const menuIcon = document.querySelector("#menu-icon");
+    const closeIcon = document.querySelector("#close-icon");
 
-	.brand {
-		max-width: 32rem;
-	}
+    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
 
-	.eyebrow,
-	.tagline,
-	.micro-copy {
-		margin: 0;
-	}
+    menuBtn.addEventListener("click", () => {
+      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
 
-	.eyebrow {
-		margin-bottom: 0.45rem;
-		color: var(--text-soft);
-		font-size: 0.72rem;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-	}
+      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
+      menuBtn.setAttribute("aria-label", openMenu ? "Open Menu" : "Close Menu");
 
-	h2 {
-		margin: 0;
-		font-size: clamp(2rem, 4vw, 3.3rem);
-		line-height: 0.95;
-	}
+      menuItems.classList.toggle("hidden");
+      menuIcon.classList.toggle("hidden");
+      closeIcon.classList.toggle("hidden");
+    });
+  }
 
-	h2 a,
-	h2 a.active {
-		color: var(--text);
-		text-decoration: none;
-	}
+  toggleNav();
 
-	.tagline {
-		max-width: 26rem;
-		margin-top: 0.7rem;
-		color: var(--text-soft);
-		font-size: 0.98rem;
-	}
-
-	.nav-shell {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 0.75rem;
-	}
-
-	.internal-links {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 0.65rem;
-	}
-
-	.internal-links :global(a) {
-		padding: 0.65rem 1rem;
-		border: 1px solid var(--nav-border);
-		border-radius: 999px;
-		background: transparent;
-		color: var(--text-soft);
-		text-decoration: none;
-		transition:
-			border-color 180ms ease,
-			background-color 180ms ease,
-			color 180ms ease;
-	}
-
-	.internal-links :global(a:hover),
-	.internal-links :global(a.active) {
-		border-color: var(--nav-border-strong);
-		background: var(--nav-fill);
-		color: var(--nav-text);
-	}
-
-	.theme-switcher {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.2rem;
-		border: 1px solid var(--nav-border);
-		border-radius: 999px;
-		background: var(--subtle-fill);
-	}
-
-	.theme-button {
-		padding: 0.42rem 0.8rem;
-		border: 0;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--text-soft);
-		font: inherit;
-		font-size: 0.82rem;
-		cursor: pointer;
-		transition:
-			border-color 180ms ease,
-			background-color 180ms ease,
-			color 180ms ease;
-	}
-
-	.theme-button[aria-pressed='true'],
-	.theme-button:hover {
-		background: var(--nav-fill);
-		color: var(--nav-text);
-	}
-
-	.theme-button[aria-pressed='true'] {
-		font-weight: 700;
-	}
-
-	.micro-copy {
-		color: var(--text-soft);
-		font-size: 0.88rem;
-		text-align: right;
-	}
-
-	@media (max-width: 820px) {
-		nav {
-			flex-direction: column;
-			align-items: flex-start;
-		}
-
-		.nav-shell {
-			width: 100%;
-			align-items: flex-start;
-		}
-
-		.internal-links {
-			justify-content: flex-start;
-		}
-
-		.theme-switcher {
-			justify-content: flex-start;
-		}
-
-		.micro-copy {
-			text-align: left;
-		}
-	}
-
-	@media (max-width: 560px) {
-		.site-header {
-			width: calc(100% - 0.8rem);
-			border-radius: 18px;
-		}
-
-		nav {
-			padding: 1rem 1rem 1.1rem;
-		}
-
-		.eyebrow {
-			letter-spacing: 0.16em;
-		}
-	}
-</style>
+  // Runs on view transitions navigation
+  document.addEventListener("astro:after-swap", toggleNav);
+</script>

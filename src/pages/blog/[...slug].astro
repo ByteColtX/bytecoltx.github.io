@@ -1,20 +1,26 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { getCollection } from "astro:content";
+import type { GetStaticPaths } from "astro";
 
-export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
-}
-type Props = CollectionEntry<'blog'>;
+export const getStaticPaths = (async () => {
+  const posts = await getCollection("blog");
+  return posts.map(post => ({
+    params: { slug: post.id.replace(/\.md$/, "") },
+  }));
+}) satisfies GetStaticPaths;
 
-const post = Astro.props;
-const { Content, headings } = await render(post);
+const target = `/posts/${Array.isArray(Astro.params.slug) ? Astro.params.slug.join("/") : Astro.params.slug}/`;
 ---
 
-<BlogPost {...post.data} headings={headings}>
-	<Content />
-</BlogPost>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>跳转中…</title>
+  </head>
+  <body>
+    <p>正在跳转到 <a href={target}>{target}</a></p>
+  </body>
+</html>
